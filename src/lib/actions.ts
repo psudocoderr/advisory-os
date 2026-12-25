@@ -11,7 +11,7 @@ import { IRT, liveSessionWhere } from "@/lib/irt";
 import { prisma } from "@/lib/prisma";
 import { formError, type FormState } from "@/lib/form-state";
 import { panSchema, phoneShape, toE164 } from "@/lib/identifiers";
-import { panColumns, panMatches } from "@/lib/pan";
+import { hashPan, panColumns } from "@/lib/pan";
 import { passwordProblem } from "@/lib/password-policy";
 import { clearLoginFailures, clientIp, loginBlocked, recordLoginFailure, throttleKeys } from "@/lib/login-throttle";
 import { LOGIN_LIMITS } from "@/lib/login-limits";
@@ -167,7 +167,8 @@ export async function createClient(_prev: FormState, formData: FormData): Promis
   const result = clientSchema.safeParse(Object.fromEntries(formData));
   if (!result.success) return formError(result.error);
   const parsed = result.data;
-  if (await prisma.client.findFirst({ where: { OR: panMatches(parsed.pan) } })) return { error: DUPLICATE.clientPan };
+  if (await prisma.client.findUnique({ where: { panHash: hashPan(parsed.pan) } }))
+    return { error: DUPLICATE.clientPan };
   if (await prisma.client.findUnique({ where: { phone: parsed.phone } })) return { error: DUPLICATE.clientPhone };
   try {
     await prisma.client.create({
@@ -196,7 +197,8 @@ export async function onboardProspect(_prev: FormState, formData: FormData): Pro
   });
   if (!prospect) return { error: "Prospect not found" };
 
-  if (await prisma.client.findFirst({ where: { OR: panMatches(parsed.pan) } })) return { error: DUPLICATE.clientPan };
+  if (await prisma.client.findUnique({ where: { panHash: hashPan(parsed.pan) } }))
+    return { error: DUPLICATE.clientPan };
   if (await prisma.client.findUnique({ where: { phone: prospect.phone } })) {
     return { error: DUPLICATE.clientPhone };
   }

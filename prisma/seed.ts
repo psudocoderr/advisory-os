@@ -85,7 +85,11 @@ const DEMO_CLIENTS = [
       onboardingDate: daysAgo(760)
     }
   }
-] satisfies { owner: "admin" | "advisor"; data: Omit<Prisma.ClientUncheckedCreateInput, "assignedToId"> }[];
+] satisfies {
+  owner: "admin" | "advisor";
+  /** The encrypted columns are filled from `pan` when the client is created. */
+  data: Omit<Prisma.ClientUncheckedCreateInput, "assignedToId" | "panEncrypted" | "panHash"> & { pan: string };
+}[];
 
 /**
  * What this seed creates. If the target database holds more than this, it is

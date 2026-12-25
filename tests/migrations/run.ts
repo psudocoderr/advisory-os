@@ -8,6 +8,10 @@
  *   tests/migrations/<migration>/before.sql  rows as they looked just before it
  *   tests/migrations/<migration>/after.sql   checks once every migration has run
  *
+ * A case may add until.txt, naming a later migration its old rows cannot go
+ * through (such as one that needs a column filled by the app first); the case
+ * then stops just before it.
+ *
  * For each case the database is emptied, migrated to just before that
  * migration, loaded with before.sql, then migrated all the way with
  * `prisma migrate deploy`, the same command production runs. Every statement
@@ -18,7 +22,7 @@
  * wiped for every case. Run: npm run test:migrations
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -59,6 +63,15 @@ function deploy(stop?: string) {
   }
 }
 
+/** The migration named in the case's until.txt, if it has one. */
+function stopBefore(migration: string, migrations: Set<string>) {
+  const file = join(CASES, migration, "until.txt");
+  if (!existsSync(file)) return undefined;
+  const until = readFileSync(file, "utf8").trim();
+  if (!migrations.has(until)) throw new Error(`${file}: no migration named "${until}"`);
+  return until;
+}
+
 async function main() {
   const url = process.env.DATABASE_URL;
   const name = url ? new URL(url).pathname.slice(1) : "";
@@ -90,7 +103,7 @@ async function main() {
       continue;
     }
     try {
-      deploy();
+      deploy(stopBefore(migration, migrations));
     } catch (error) {
       failures += 1;
       const output =

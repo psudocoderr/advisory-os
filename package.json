@@ -31,8 +31,7 @@
     "questions:template": "node scripts/with-env.mjs tsx scripts/questions.ts template",
     "questions:import": "node scripts/with-env.mjs --writes tsx scripts/questions.ts import",
     "bootstrap:admin": "node scripts/with-env.mjs --writes tsx scripts/bootstrap-admin.ts",
-    "pan:check": "node scripts/with-env.mjs tsx scripts/pan-backfill.ts check",
-    "pan:backfill": "node scripts/with-env.mjs --writes tsx scripts/pan-backfill.ts run",
+    "pan:check": "node scripts/with-env.mjs tsx scripts/pan-check.ts",
     "db:studio": "node scripts/with-env.mjs --writes prisma studio",
     "db:validate": "node scripts/with-env.mjs prisma validate"
   },

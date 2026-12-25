@@ -54,20 +54,18 @@ export function panColumns(pan: string) {
 
 /**
  * Conditions (for an OR) that match a client by full PAN; none when the text is
- * not one, as part of a PAN cannot be matched against a hash. The `pan` match
- * covers rows the backfill has not reached.
+ * not one, as part of a PAN cannot be matched against a hash.
  */
 export function panMatches(text: string): Prisma.ClientWhereInput[] {
   const parsed = panSchema.safeParse(text);
-  return parsed.success ? [{ panHash: hashPan(parsed.data) }, { pan: parsed.data }] : [];
+  return parsed.success ? [{ panHash: hashPan(parsed.data) }] : [];
 }
 
 /**
  * The PAN as lists show it. One unreadable value must not take the page down,
  * so it shows as dots and is logged, without the value.
  */
-export function maskedPan(client: { id: string; pan: string; panEncrypted: string | null }) {
-  if (!client.panEncrypted) return maskPan(client.pan);
+export function maskedPan(client: { id: string; panEncrypted: string }) {
   try {
     return maskPan(decryptPan(client.panEncrypted));
   } catch (error) {

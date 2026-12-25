@@ -52,7 +52,7 @@ describe("PAN encryption", () => {
 
 describe("panMatches", () => {
   it("matches a full PAN however it is typed, and nothing else", () => {
-    expect(panMatches(" abcde1234f ")).toEqual([{ panHash: hashPan(PAN) }, { pan: PAN }]);
+    expect(panMatches(" abcde1234f ")).toEqual([{ panHash: hashPan(PAN) }]);
     for (const text of ["ABCDE", "ABCDE1234", "Meera", "9876543210", ""]) expect(panMatches(text)).toEqual([]);
   });
 
@@ -63,16 +63,15 @@ describe("panMatches", () => {
 });
 
 describe("maskedPan", () => {
-  it("masks the encrypted PAN, or the old column before the backfill", () => {
-    expect(maskedPan({ id: "c1", pan: "ZZZZZ9999Z", panEncrypted: encryptPan(PAN) })).toBe("ABXXXXXX4F");
-    expect(maskedPan({ id: "c1", pan: PAN, panEncrypted: null })).toBe("ABXXXXXX4F");
+  it("masks the encrypted PAN", () => {
+    expect(maskedPan({ id: "c1", panEncrypted: encryptPan(PAN) })).toBe("ABXXXXXX4F");
   });
 
   it("shows dots for a PAN it cannot read, and logs the client but not the PAN", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const panEncrypted = encryptPan(PAN);
     setKey(2);
-    expect(maskedPan({ id: "c1", pan: PAN, panEncrypted })).toBe("••••");
+    expect(maskedPan({ id: "c1", panEncrypted })).toBe("••••");
     expect(JSON.stringify(log.mock.calls)).toContain("c1");
     expect(JSON.stringify(log.mock.calls)).not.toContain(PAN);
   });
