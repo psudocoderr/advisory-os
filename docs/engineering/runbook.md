@@ -327,6 +327,11 @@ from `main` only; it refuses any project but `vars.PREVIEW_PROJECT_REF`). The
 production job runs only after that succeeds, in the `production` environment
 with required reviewers.
 
+The preview project is on Supabase's free plan, which pauses a project with too
+little activity. The "Keep the preview database awake" workflow reads a table
+every 6 hours to prevent that. If it fails with `tenant/user not found`, the
+project is paused: restore it in the Supabase dashboard, then re-run the workflow.
+
 Rollback: revert the Vercel deployment. Note that this rolls back *code only* —
 a migration already applied stays applied, which is the whole reason for the
 expand/contract discipline in §2.
