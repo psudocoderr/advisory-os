@@ -5,6 +5,7 @@
 import type { Role } from "@prisma/client";
 import type { Session } from "next-auth";
 import { IRT } from "@/lib/irt";
+import { panColumns } from "@/lib/pan";
 import { prisma } from "@/lib/prisma";
 import { auth } from "./session";
 
@@ -138,7 +139,7 @@ export async function createClientFor(owner: TestUser) {
     data: {
       name: "Client",
       phone: `+91${phone}`,
-      pan,
+      ...panColumns(pan),
       aum: 100000,
       onboardingDate: new Date(),
       assignedToId: owner.id

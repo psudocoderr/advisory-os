@@ -1,6 +1,7 @@
 import { createClient, updateClientKyc } from "@/lib/actions";
 import { requireSession, scopedUserFilter } from "@/lib/auth";
-import { compactInr, dateLabel, maskPan, maskPhone, titleCase } from "@/lib/format";
+import { compactInr, dateLabel, maskPhone, titleCase } from "@/lib/format";
+import { maskedPan, panMatches } from "@/lib/pan";
 import { prisma } from "@/lib/prisma";
 import { UserPlus } from "lucide-react";
 import { FormDialog } from "@/components/form-dialog";
@@ -22,7 +23,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             OR: [
               { name: { contains: query, mode: "insensitive" } },
               { phone: { contains: query } },
-              { pan: { contains: query.toUpperCase() } }
+              ...panMatches(query)
             ]
           }
         : {})
@@ -66,7 +67,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
       />
       <Card className="mb-5 p-4">
         <form className="grid gap-3 md:grid-cols-[1fr_220px_auto]" action="/clients">
-          <input className="field" name="q" placeholder="Search name, phone, or PAN" defaultValue={query || ""} />
+          <input className="field" name="q" placeholder="Search name, phone, or full PAN" defaultValue={query || ""} />
           <select className="field" name="kyc" defaultValue={kyc || ""}>
             <option value="">All KYC states</option>
             {kycStatuses.map((value) => (
@@ -103,7 +104,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                     <KycBadge status={client.kycStatus} />
                   </td>
                   <td className="mono px-4 py-3">{compactInr(client.aum.toString())}</td>
-                  <td className="mono px-4 py-3">{maskPan(client.pan)}</td>
+                  <td className="mono px-4 py-3">{maskedPan(client)}</td>
                   <td className="mono px-4 py-3">{maskPhone(client.phone)}</td>
                   <td className="px-4 py-3">
                     {client.portfolioReviews[0] ? dateLabel(client.portfolioReviews[0].reviewDate) : "None"}

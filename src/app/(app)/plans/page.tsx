@@ -2,6 +2,7 @@ import { createPlan, updatePlanStatus } from "@/lib/actions";
 import { planStatusChoices } from "@/lib/plan-status";
 import { requireSession, scopedUserFilter } from "@/lib/auth";
 import { compactInr, dateLabel, titleCase } from "@/lib/format";
+import { panMatches } from "@/lib/pan";
 import { prisma } from "@/lib/prisma";
 import { FilePlus } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
@@ -30,7 +31,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                     OR: [
                       { name: { contains: query, mode: "insensitive" } },
                       { phone: { contains: query } },
-                      { pan: { contains: query.toUpperCase() } }
+                      ...panMatches(query)
                     ]
                   }
                 }
@@ -97,7 +98,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <input
             className="field"
             name="q"
-            placeholder="Search client, PAN, phone, or notes"
+            placeholder="Search client, full PAN, phone, or notes"
             defaultValue={query || ""}
           />
           <select className="field" name="status" defaultValue={status || ""}>
