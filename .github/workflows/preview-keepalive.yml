@@ -1,25 +1,29 @@
 name: Keep the preview database awake
 
-# Supabase pauses a free project after about 7 days without activity. The
-# daily Vercel cron (vercel.json) only reaches production, because Vercel runs
-# crons on production deployments alone, so the preview project paused and the
-# next migration run failed with P1001 (2026-10-16). One query twice a week
-# keeps it awake; twice rather than once because GitHub can delay scheduled
-# runs by hours.
+# Supabase pauses a free project that sees too little database activity over
+# 7 days. The daily Vercel cron (vercel.json) only reaches production, because
+# Vercel runs crons on production deployments alone, so the preview project
+# paused and the next migration run failed with P1001 (2026-10-16).
+#
+# `select 1` twice a week was not enough: every run passed, and the project
+# still paused between 2026-11-19 and 2026-11-23. Supabase asks for "a few user
+# requests to the database each day", so this reads a real table every 6 hours.
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# Supabase does not guarantee that this is enough; only a paid plan does.
 #
 # Runs on main (scheduled workflows always do), the only branch the
 # preview-database environment releases its secret to.
 
 on:
   schedule:
-    - cron: "17 4 * * 1,4"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   ping:
-    name: SELECT 1 on the preview database
+    name: Read a table on the preview database
     runs-on: ubuntu-latest
     environment: preview-database
     env:
@@ -31,5 +35,8 @@ jobs:
             echo "::notice::Preview database not configured (PREVIEW_DIRECT_URL); skipping."
             exit 0
           fi
-          psql "$DATABASE_URL" -tAc "select 1" > /dev/null
+          if ! psql "$DATABASE_URL" -tAc "select count(*) from users" > /dev/null; then
+            echo "::error::Preview database did not answer. If the log says 'tenant/user not found', the project is paused: restore it in the Supabase dashboard."
+            exit 1
+          fi
           echo "Preview database answered."
