@@ -332,6 +332,10 @@ little activity. The "Keep the preview database awake" workflow reads a table
 every 6 hours to prevent that. If it fails with `tenant/user not found`, the
 project is paused: restore it in the Supabase dashboard, then re-run the workflow.
 
+The "Production health check" workflow calls `/api/health` on production every
+6 hours. A failed run means the app or its database did not answer: check the
+Vercel logs for `[health]`, then whether the Supabase project is paused.
+
 Rollback: revert the Vercel deployment. Note that this rolls back *code only* —
 a migration already applied stays applied, which is the whole reason for the
 expand/contract discipline in §2.

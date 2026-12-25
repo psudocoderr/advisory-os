@@ -1,0 +1,33 @@
+name: Production health check
+
+# Calls the public health endpoint, which counts the rows in `users`, every
+# 6 hours. Two reasons: a failed run says production or its database is down,
+# and Supabase pauses a free-plan project that gets less than "a few user
+# requests to the database each day". The Vercel cron (vercel.json) sends one.
+# https://supabase.com/docs/guides/platform/free-project-pausing
+#
+# Needs no secret: the endpoint is public and returns only ok/reachable.
+
+on:
+  schedule:
+    - cron: "47 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    name: Call /api/health on production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HEALTH_URL: https://advisory-os-nine.vercel.app/api/health
+    steps:
+      - name: Check
+        run: |
+          if ! body=$(curl -sS --fail --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors "$HEALTH_URL") ||
+            ! grep -q '"database":"reachable"' <<< "$body"; then
+            echo "::error::Production health check failed. Check the Vercel logs for '[health]', and whether the Supabase project is paused."
+            exit 1
+          fi
+          echo "Production database answered."
