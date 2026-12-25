@@ -419,7 +419,8 @@ an emptied `_test` database; CI runs it in the `e2e` job.
 `npm run test:migrations` (`tests/migrations/run.ts`) covers what the empty-database
 migrations job cannot: for each folder `tests/migrations/<migration>/`, it migrates to
 just before that migration, loads `before.sql` (rows shaped as they were then), applies
-every migration and runs the `SELECT ... AS ok` checks in `after.sql`. **Add a folder
+every migration (or those before the one named in `until.txt`) and runs the
+`SELECT ... AS ok` checks in `after.sql`. **Add a folder
 for every migration that converts existing data.** CI runs it in the `migration-data` job.
 
 **Coverage ratchet.** The thresholds are the measured numbers, rounded down. A PR

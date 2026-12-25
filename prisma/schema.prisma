@@ -183,12 +183,12 @@ model Client {
   name           String
   /// E.164, e.g. +919876543210. Shape enforced by a CHECK constraint.
   phone          String    @unique @db.VarChar(16)
-  /// Uppercase, ABCDE1234F. Shape enforced by a CHECK constraint.
-  pan            String    @unique @db.Char(10)
-  /// Will replace `pan`: the PAN encrypted by the app. Not written yet.
-  panEncrypted   String?
-  /// Will replace `pan` for the duplicate check and search: a keyed hash. Not written yet.
-  panHash        String?   @unique
+  /// Plain text, being replaced by the two columns below and dropped next.
+  pan            String?   @unique @db.Char(10)
+  /// The PAN, encrypted by the app (src/lib/pan.ts).
+  panEncrypted   String
+  /// A keyed hash of the PAN, for the duplicate check and search.
+  panHash        String    @unique
   kycStatus      KycStatus @default(PENDING)
   aum            Decimal   @db.Decimal(18, 2)
   onboardingDate DateTime

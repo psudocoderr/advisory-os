@@ -24,7 +24,7 @@ import { dirname, resolve } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { classifyDatabaseTarget, isEphemeral } from "../../scripts/db-target.mjs";
-import { panColumns } from "../../src/lib/pan";
+import { decryptPan, panColumns } from "../../src/lib/pan";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const OUT = resolve(process.argv[2] ?? "test-results/e2e.json");
@@ -198,7 +198,7 @@ async function main() {
   const clientA = await book(a, "A", 1);
   await book(b, "B", 2);
   const allClients = await db.client.findMany({
-    select: { id: true, pan: true, panEncrypted: true, panHash: true, phone: true }
+    select: { id: true, panEncrypted: true, panHash: true, phone: true }
   });
   const allProspects = await db.prospect.findMany({ select: { phone: true } });
 
@@ -361,7 +361,7 @@ async function main() {
   // PAN search: the whole PAN finds a client, part of one does not, and another
   // advisor's finds nothing. (The search box echoes the text, so these pages
   // stay out of the leak scan.)
-  const [panA, panB] = [allClients.find((c) => c.id === clientA.id)!.pan, "PQRSB2234Z"];
+  const [panA, panB] = [decryptPan(clientA.panEncrypted), "PQRSB2234Z"];
   for (const [path, marker] of [
     ["/clients", "Client of A"],
     ["/reviews", "Review of A"]
@@ -473,8 +473,8 @@ async function main() {
   const anywhere: [string, RegExp][] = [
     ["bcrypt hash", /\$2[aby]\$\d\d\$/],
     ["passwordHash field", /passwordHash/],
-    ["full PAN", new RegExp(allClients.map((c) => c.pan).join("|"))],
-    ["stored PAN", new RegExp(allClients.flatMap((c) => [escape(c.panEncrypted!), c.panHash!]).join("|"))],
+    ["full PAN", new RegExp(allClients.map((c) => decryptPan(c.panEncrypted)).join("|"))],
+    ["stored PAN", new RegExp(allClients.flatMap((c) => [escape(c.panEncrypted), c.panHash]).join("|"))],
     ["full mobile", new RegExp([...allClients, ...allProspects].map((p) => escape(p.phone)).join("|"))],
     ["storage secret", /STORAGE_SECRET|secretAccessKey/]
   ];

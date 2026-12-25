@@ -293,13 +293,8 @@ nothing re-encrypts existing rows, and the app could no longer read them.
 
 Without it, adding a client fails and stored PANs show as dots.
 
-**Backfill, once per environment**, for clients saved before encryption:
-
-1. Set the key in Vercel, deploy, and add one test client in the app.
-2. With the same key in the shell, run `npm run pan:backfill` (a deployed
-   database also needs `ALLOW_DEPLOYED_DB=1`). It refuses if the key does not
-   match what the app wrote.
-3. `npm run pan:check` must report `empty 0, wrong 0`.
+`npm run pan:check`, with the key in the shell, confirms that every stored PAN
+reads back (`wrong 0`). It only reads, and prints no PAN.
 
 ---
 
