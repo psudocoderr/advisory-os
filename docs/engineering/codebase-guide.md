@@ -268,7 +268,7 @@ it.** That table is the only durable record of who did what.
 never show a full PAN.
 
 `pan.ts` encrypts PANs. Save one with `panColumns`, find one with `panMatches`
-(a full PAN only) and show one with `maskedPan`; never write `pan` directly.
+(a full PAN only) and show one with `maskedPan`.
 
 `prisma.ts` is the client singleton with the standard `globalThis` guard, so
 hot reload in development does not open a new connection pool every save.

@@ -1,6 +1,6 @@
 /**
  * Read-only: does every client's encrypted PAN read back with this key, and
- * match the old plain-text column and the hash? Prints counts and client ids,
+ * match its hash? Prints counts and client ids,
  * never a PAN.
  *
  *   npm run pan:check
@@ -13,12 +13,11 @@ const prisma = new PrismaClient({ log: [] });
 async function main() {
   hashPan(""); // a missing or malformed key stops here, even with no clients
   const clients = await prisma.client.findMany({
-    select: { id: true, pan: true, panEncrypted: true, panHash: true }
+    select: { id: true, panEncrypted: true, panHash: true }
   });
   const wrong = clients.filter((client) => {
     try {
-      const pan = decryptPan(client.panEncrypted);
-      return client.panHash !== hashPan(pan) || (client.pan !== null && client.pan !== pan);
+      return client.panHash !== hashPan(decryptPan(client.panEncrypted));
     } catch {
       return true;
     }

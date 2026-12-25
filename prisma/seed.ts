@@ -220,8 +220,8 @@ async function main() {
   );
 
   const clients = await Promise.all(
-    DEMO_CLIENTS.map(({ owner, data }) =>
-      prisma.client.create({ data: { ...data, ...panColumns(data.pan), assignedToId: owners[owner] } })
+    DEMO_CLIENTS.map(({ owner, data: { pan, ...data } }) =>
+      prisma.client.create({ data: { ...data, ...panColumns(pan), assignedToId: owners[owner] } })
     )
   );
 

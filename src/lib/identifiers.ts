@@ -7,6 +7,7 @@ import { z } from "zod";
  * Mobile numbers are stored in E.164 form ("+919876543210") so NRI/OCI clients
  * abroad fit the same column as clients in India. The database enforces the
  * same shape with CHECK constraints (migration 20260924120000_unique_pan_phone).
+ * PANs are stored encrypted (pan.ts), so `panSchema` is their only format check.
  */
 
 /** Country codes offered in the form. India first; the rest cover where NRI/OCI clients usually live. */

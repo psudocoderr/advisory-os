@@ -183,8 +183,6 @@ model Client {
   name           String
   /// E.164, e.g. +919876543210. Shape enforced by a CHECK constraint.
   phone          String    @unique @db.VarChar(16)
-  /// Plain text, being replaced by the two columns below and dropped next.
-  pan            String?   @unique @db.Char(10)
   /// The PAN, encrypted by the app (src/lib/pan.ts).
   panEncrypted   String
   /// A keyed hash of the PAN, for the duplicate check and search.

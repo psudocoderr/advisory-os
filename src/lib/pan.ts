@@ -47,9 +47,9 @@ export function hashPan(pan: string) {
   return createHmac("sha256", key("hash")).update(pan).digest("hex");
 }
 
-/** Every column that stores a client's PAN; spread into a create. `pan` goes away in a later release. */
+/** The columns that store a client's PAN; spread into a create. */
 export function panColumns(pan: string) {
-  return { pan, panEncrypted: encryptPan(pan), panHash: hashPan(pan) };
+  return { panEncrypted: encryptPan(pan), panHash: hashPan(pan) };
 }
 
 /**
