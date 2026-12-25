@@ -23,6 +23,7 @@ describe("saving a PAN", () => {
     const created = await only();
     expect(decryptPan(created.panEncrypted!)).toBe(first.pan);
     expect(created.panHash).toBe(hashPan(first.pan));
+    expect(JSON.stringify(created)).not.toContain(first.pan);
     await prisma.client.deleteMany();
 
     const second = identifiers();

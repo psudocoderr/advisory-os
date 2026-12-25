@@ -166,15 +166,14 @@ export async function createClient(_prev: FormState, formData: FormData): Promis
   const session = await requireSession();
   const result = clientSchema.safeParse(Object.fromEntries(formData));
   if (!result.success) return formError(result.error);
-  const parsed = result.data;
-  if (await prisma.client.findUnique({ where: { panHash: hashPan(parsed.pan) } }))
-    return { error: DUPLICATE.clientPan };
+  const { pan, ...parsed } = result.data;
+  if (await prisma.client.findUnique({ where: { panHash: hashPan(pan) } })) return { error: DUPLICATE.clientPan };
   if (await prisma.client.findUnique({ where: { phone: parsed.phone } })) return { error: DUPLICATE.clientPhone };
   try {
     await prisma.client.create({
       data: {
         ...parsed,
-        ...panColumns(parsed.pan),
+        ...panColumns(pan),
         aum: new Prisma.Decimal(parsed.aum),
         assignedToId: session.user.id
       }
