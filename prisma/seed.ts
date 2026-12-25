@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { assertDestructiveAllowed, findExcessData } from "../scripts/db-target.mjs";
+import { panColumns } from "../src/lib/pan";
 import { deleteObject, storageConfig } from "../src/lib/storage";
 
 const prisma = new PrismaClient();
@@ -215,7 +216,9 @@ async function main() {
   );
 
   const clients = await Promise.all(
-    DEMO_CLIENTS.map(({ owner, data }) => prisma.client.create({ data: { ...data, assignedToId: owners[owner] } }))
+    DEMO_CLIENTS.map(({ owner, data }) =>
+      prisma.client.create({ data: { ...data, ...panColumns(data.pan), assignedToId: owners[owner] } })
+    )
   );
 
   await prisma.meetingLog.createMany({

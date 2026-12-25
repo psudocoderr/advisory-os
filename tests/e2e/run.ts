@@ -24,6 +24,7 @@ import { dirname, resolve } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { classifyDatabaseTarget, isEphemeral } from "../../scripts/db-target.mjs";
+import { panColumns } from "../../src/lib/pan";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const OUT = resolve(process.argv[2] ?? "test-results/e2e.json");
@@ -173,7 +174,7 @@ async function main() {
       data: {
         name: `Client of ${tag}`,
         phone: `+9190000000${n}2`,
-        pan: `PQRS${tag}${n}234Z`.slice(0, 10),
+        ...panColumns(`PQRS${tag}${n}234Z`.slice(0, 10)),
         aum: 500000,
         onboardingDate: new Date(),
         assignedToId: owner.id
@@ -196,7 +197,9 @@ async function main() {
   }
   const clientA = await book(a, "A", 1);
   await book(b, "B", 2);
-  const allClients = await db.client.findMany({ select: { pan: true, phone: true } });
+  const allClients = await db.client.findMany({
+    select: { id: true, pan: true, panEncrypted: true, panHash: true, phone: true }
+  });
   const allProspects = await db.prospect.findMany({ select: { phone: true } });
 
   // A finished attempt by A: a result page only A may see.
@@ -355,6 +358,26 @@ async function main() {
     check("2 scoping", `admin sees "${marker}" on ${path}`, true, all.includes(marker));
   }
 
+  // PAN search: the whole PAN finds a client, part of one does not, and another
+  // advisor's finds nothing. (The search box echoes the text, so these pages
+  // stay out of the leak scan.)
+  const [panA, panB] = [allClients.find((c) => c.id === clientA.id)!.pan, "PQRSB2234Z"];
+  for (const [path, marker] of [
+    ["/clients", "Client of A"],
+    ["/reviews", "Review of A"]
+  ]) {
+    const found = async (q: string) => (await page(cookies.a, `${path}?q=${q}`)).html.includes(marker);
+    check("2 scoping", `advisor A finds their client by full PAN on ${path}`, true, await found(panA.toLowerCase()));
+    check("2 scoping", `part of a PAN finds nothing on ${path}`, false, await found(panA.slice(0, 9)));
+    const other = (await page(cookies.a, `${path}?q=${panB}`)).html;
+    check(
+      "2 scoping",
+      `advisor A does not find B's client by PAN on ${path}`,
+      false,
+      other.includes(marker) || other.includes("of B")
+    );
+  }
+
   // --- 3. Server actions over the wire ------------------------------------------
   const today = new Date().toISOString().slice(0, 10);
   check(
@@ -451,6 +474,7 @@ async function main() {
     ["bcrypt hash", /\$2[aby]\$\d\d\$/],
     ["passwordHash field", /passwordHash/],
     ["full PAN", new RegExp(allClients.map((c) => c.pan).join("|"))],
+    ["stored PAN", new RegExp(allClients.flatMap((c) => [escape(c.panEncrypted!), c.panHash!]).join("|"))],
     ["full mobile", new RegExp([...allClients, ...allProspects].map((p) => escape(p.phone)).join("|"))],
     ["storage secret", /STORAGE_SECRET|secretAccessKey/]
   ];

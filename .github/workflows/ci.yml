@@ -161,6 +161,8 @@ jobs:
       # a service container that is discarded with the job.
       SEED_ADMIN_PASSWORD: ci-only-admin-password
       SEED_ADVISOR_PASSWORD: ci-only-advisor-password
+      # Throwaway: 32 zero bytes.
+      DB_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -211,6 +213,8 @@ jobs:
       DIRECT_URL: postgresql://advisory_app:advisory_app_password@localhost:5432/advisory_os_e2e_test?schema=public
       NEXTAUTH_SECRET: ci-placeholder-not-a-real-secret
       NEXTAUTH_URL: http://localhost:3100
+      # Throwaway: 32 zero bytes.
+      DB_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

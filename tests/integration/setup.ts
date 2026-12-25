@@ -26,6 +26,9 @@ if (!isEphemeral(target) || !name.endsWith("_test")) {
 // that needs storage sets fake values and mocks the network calls.
 for (const name of Object.keys(process.env)) if (name.startsWith("STORAGE_")) delete process.env[name];
 
+// A throwaway key, never the one in the shell.
+process.env.DB_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
+
 vi.mock("next-auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next-auth")>()),
   getServerSession: vi.fn(async () => auth.session)

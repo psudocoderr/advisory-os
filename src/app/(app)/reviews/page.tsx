@@ -1,6 +1,7 @@
 import { createReview } from "@/lib/actions";
 import { requireSession, scopedUserFilter } from "@/lib/auth";
 import { compactInr, dateLabel } from "@/lib/format";
+import { panMatches } from "@/lib/pan";
 import { prisma } from "@/lib/prisma";
 import { ClipboardPlus } from "lucide-react";
 import { FormDialog } from "@/components/form-dialog";
@@ -30,7 +31,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                     OR: [
                       { name: { contains: query, mode: "insensitive" } },
                       { phone: { contains: query } },
-                      { pan: { contains: query.toUpperCase() } }
+                      ...panMatches(query)
                     ]
                   }
                 }
@@ -86,7 +87,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
           <input
             className="field"
             name="q"
-            placeholder="Search client, PAN, phone, actions, or attachment note"
+            placeholder="Search client, full PAN, phone, actions, or attachment note"
             defaultValue={query || ""}
           />
           <select className="field" name="due" defaultValue={due || ""}>

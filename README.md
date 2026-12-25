@@ -47,6 +47,8 @@ npm run dev
   pooled connection the app uses, `DIRECT_URL` the session-mode one that
   migrations need.
 - `NEXTAUTH_SECRET` — generate with `openssl rand -base64 32`
+- `DB_ENCRYPTION_KEY` — encrypts client PANs; generate it the same way. Required
+  to seed or to add a client. Never reuse a deployed environment's key.
 - `SEED_ADMIN_PASSWORD` and `SEED_ADVISOR_PASSWORD` — **no defaults**. The seed
   refuses to run without them rather than inventing a password, because a
   default password published in a repository becomes a live credential on any
